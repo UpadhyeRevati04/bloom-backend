@@ -12,31 +12,33 @@ const postRoutes  = require('./routes/posts');
 const app  = express();
 const PORT = process.env.PORT || 5000;
 
-// Init DB on startup
-getDb();
+// CORS — must be FIRST before everything else
+app.use(cors({
+  origin: '*',
+  methods: ['GET','POST','PUT','DELETE','OPTIONS'],
+  allowedHeaders: ['Content-Type','Authorization'],
+  credentials: false
+}));
+app.options('*', cors()); // handle preflight for all routes
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(cors({
-  origin: ['https://bloomblogs.netlify.app/', 'http://localhost:3000'],
-  credentials: true
-}));
 app.use(express.json({ limit: '10mb' }));
 app.use(morgan('[:method] :url :status :response-time ms'));
+
+getDb();
 
 app.use('/api/auth',  authRoutes);
 app.use('/api/posts', postRoutes);
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString(), db: 'bloom.db' });
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err);
+  console.error(err);
   res.status(500).json({ error: 'Internal server error' });
 });
 
 app.listen(PORT, () => {
-  console.log(`\n🌸 Bloom Blog API  →  http://localhost:${PORT}`);
-  console.log(`🗄️  Database        →  bloom.db (SQLite)\n`);
+  console.log(`🌸 Bloom API → http://localhost:${PORT}`);
 });
