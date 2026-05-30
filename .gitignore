@@ -1,0 +1,5 @@
+node_modules/
+bloom.db
+bloom.db-shm
+bloom.db-wal
+.env
