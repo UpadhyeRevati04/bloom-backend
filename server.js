@@ -16,7 +16,10 @@ const PORT = process.env.PORT || 5000;
 getDb();
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(cors({ origin: '*', credentials: true }));
+app.use(cors({
+  origin: ['https://bloomblogs.netlify.app/', 'http://localhost:3000'],
+  credentials: true
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(morgan('[:method] :url :status :response-time ms'));
 
